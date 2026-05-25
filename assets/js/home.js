@@ -71,22 +71,7 @@ $("#genTable").click(function() {
     // $('#newTable').html(myTable.render());
     $('#newTable').html(myTable.getNote());
 });
-function fn_configSocket() {
-    const socket = new SockJS('http://localhost:8083/ws');
-    const stompClient = Stomp.over(socket);
-    stompClient.connect({}, function () {
 
-        console.log("Connected");
-
-        stompClient.subscribe('/topic/prices', function (message) {
-
-            const data = JSON.parse(message.body);
-
-            document.getElementById("price").innerHTML = data.product+':'+data.price;
-        });
-    });
-
-}
 function sendPost() {
     $.ajax({
         url: "https://demobackend-htic.onrender.com/api/hello",       // Target JSP to handle the request

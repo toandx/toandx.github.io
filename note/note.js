@@ -1,44 +1,64 @@
 var noteData = [];
 var jwt = '';
 var selectedNote = null;
-$("#btnPing").click(async function() {
-  $.ajax({
-        url: commonConfig.beUrl+"/api/hello",       // Target JSP to handle the request
-        type: "GET",
-        success: function(response) {
-            console.log('Data received: '+ JSON.stringify(response));
-            console.log('Ping OK');
-        },
-        error: function(error) {
-            console.log('Wait for Backend prepare '+error);
-        }
-    });
-});
-$("#btnAdd").click(async function() {
-  var titleVal = $("#title").val();
-  var contentVal = $("#content").val();
-  $.ajax({
-        url: commonConfig.beUrl+"/api/note",       // Target JSP to handle the request
-        type: "POST",
-        contentType: "application/json; charset=utf-8",
-        dataType: "json",
-        headers: {"Authorization":"Bearer "+jwt},
-        data: JSON.stringify({ // Use JSON.stringify for Request Body
-          title: titleVal,
-          content: contentVal
-        }),
-        success: function(response) {
-            console.log('Data received:'+ JSON.stringify(response));
-            refresh();
-        },
-        error: function(error) {
-            console.log('Error:'+JSON.stringify(error));
-        }
-    });
-});
+
 $(document).ready(function() {
-  refresh();
+    addEventMapping();
+    refresh();
 });
+function addEventMapping() {
+    $("#btnPing").click(async function() {
+        $.ajax({
+            url: commonConfig.beUrl+"/api/hello",       // Target JSP to handle the request
+            type: "GET",
+            success: function(response) {
+                console.log('Data received: '+ JSON.stringify(response));
+                console.log('Ping OK');
+            },
+            error: function(error) {
+                console.log('Wait for Backend prepare '+error);
+            }
+        });
+    });
+    $("#btnAdd").click(async function() {
+        var titleVal = $("#title").val();
+        var contentVal = $("#content").val();
+        $.ajax({
+                url: commonConfig.beUrl+"/api/note",       // Target JSP to handle the request
+                type: "POST",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                headers: {"Authorization":"Bearer "+jwt},
+                data: JSON.stringify({ // Use JSON.stringify for Request Body
+                title: titleVal,
+                content: contentVal
+                }),
+                success: function(response) {
+                    console.log('Data received:'+ JSON.stringify(response));
+                    refresh();
+                },
+                error: function(error) {
+                    console.log('Error:'+JSON.stringify(error));
+                }
+        });
+    });
+    fn_configSocket();
+}
+function fn_configSocket() {
+    const socket = new SockJS(commonConfig.beUrl+'/ws');
+    const stompClient = Stomp.over(socket);
+    stompClient.connect({}, function () {
+
+        console.log("Connected");
+
+        stompClient.subscribe('/topic/chat', function (message) {
+
+            const data = JSON.parse(message.body);
+
+            document.getElementById("price").innerHTML = data.from+':'+data.content;
+        });
+    });
+}
 function refresh() {
     jwt = sessionStorage.getItem('jwt');
     console.log('JWT: '+jwt);
@@ -99,7 +119,8 @@ $("#btnUpdate").click(async function() {
         data: JSON.stringify({ // Use JSON.stringify for Request Body
           id: selectedNote.id,
           title: titleVal,
-          content: contentVal
+          content: contentVal,
+          createdBy: selectedNote.createdBy
         }),
         success: function(response) {
             refresh();
@@ -138,3 +159,18 @@ $("#btnDelAll").click(async function() {
         }
     });
 });
+function fn_configSocket() {
+    const socket = new SockJS(commonConfig.beUrl+'/ws');
+    const stompClient = Stomp.over(socket);
+    stompClient.connect({}, function () {
+
+        console.log("Connected");
+
+        stompClient.subscribe('/topic/chat', function (message) {
+
+            const data = JSON.parse(message.body);
+
+            document.getElementById("price").innerHTML = data.from+':'+data.content;
+        });
+    });
+}
