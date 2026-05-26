@@ -39,7 +39,6 @@ $(document).ready(function() {
     console.log('Document ready');
     // Cookie only work in Live Server, not work with static HTML local
     $('#msg').val(Cookies.get('txt'));
-    fn_configSocket();
 });
 $("#send").click(function() {
     sendPost();

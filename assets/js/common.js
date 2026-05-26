@@ -29,6 +29,9 @@ const commonView = {
               <li class="nav-item">
                 <a class="nav-link" href="/note">Note</a>
               </li>
+              <li class="nav-item">
+                <a class="nav-link" href="/chat">Chat</a>
+              </li>
             </ul>
           </li>
           <li class="nav-item">

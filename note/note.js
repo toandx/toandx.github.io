@@ -42,22 +42,6 @@ function addEventMapping() {
                 }
         });
     });
-    fn_configSocket();
-}
-function fn_configSocket() {
-    const socket = new SockJS(commonConfig.beUrl+'/ws');
-    const stompClient = Stomp.over(socket);
-    stompClient.connect({}, function () {
-
-        console.log("Connected");
-
-        stompClient.subscribe('/topic/chat', function (message) {
-
-            const data = JSON.parse(message.body);
-
-            document.getElementById("price").innerHTML = data.from+':'+data.content;
-        });
-    });
 }
 function refresh() {
     jwt = sessionStorage.getItem('jwt');
@@ -159,18 +143,3 @@ $("#btnDelAll").click(async function() {
         }
     });
 });
-function fn_configSocket() {
-    const socket = new SockJS(commonConfig.beUrl+'/ws');
-    const stompClient = Stomp.over(socket);
-    stompClient.connect({}, function () {
-
-        console.log("Connected");
-
-        stompClient.subscribe('/topic/chat', function (message) {
-
-            const data = JSON.parse(message.body);
-
-            document.getElementById("price").innerHTML = data.from+':'+data.content;
-        });
-    });
-}
