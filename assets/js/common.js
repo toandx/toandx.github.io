@@ -70,10 +70,35 @@ const commonView = {
   },
   base64ToUtf8: function(base64Str) {
     return decodeURIComponent(escape(atob(base64Str)));
+  },
+  pingServer : async function() {
+    $.ajax({
+      url: commonConfig.beUrl+"/test/ping",
+      type: "GET",
+      async: true,
+      success: function(response) {
+          console.log('HealthCheck received: '+ JSON.stringify(response));
+      },
+      error: function(error) {
+          console.log('Wait for Backend prepare '+error);
+      }
+    })
+  },
+  timer:null,
+  startCheck: function() {
+    this.pingServer();
+    this.timer = setInterval(() => {
+        this.pingServer();
+    }, 15 * 60* 1000-3);
+  },
+  stopCheck: function() {
+    clearInterval(this.timer);
+    this.timer = null;
   }
 }
 $(document).ready(function() {
     commonView.renderNavbar('#topNav');
+    commonView.startCheck();
     commonView.refreshNavbar();
     $("#btn-logout").click(function() { // Function need define after btn-logout is created in HTML. If not, btn-logout not found, event not work
       sessionStorage.removeItem('jwt');
