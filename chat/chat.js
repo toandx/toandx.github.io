@@ -6,6 +6,12 @@ $(document).ready(function() {
 });
 function addEventMapping() {
     fn_configSocket();
+    $("#messageInput").on("keydown", function(e) {
+        if (e.key === "Enter" && !e.shiftKey && !e.originalEvent.isComposing) {
+            e.preventDefault();
+            sendMessage();
+        }
+    }).focus();
 }
 function fn_configSocket() {
     const socket = new SockJS(commonConfig.beUrl+'/ws');
@@ -16,15 +22,19 @@ function fn_configSocket() {
             const data = JSON.parse(message.body);
             messages.push(data);
             renderMessages();
+            showToast(data);
         });
     });
 }
+function escapeHtml(str){
+    return $("<div>").text(str == null ? "" : str).html();
+}
 function renderMessage(message){
-    const cssClass = message.from === user ? "my-message" : "other-message";
+    const mine = message.from === user;
     return `
-        <div class="message ${cssClass}">
-            <div>${message.from}</div>
-            <div>${message.content}</div>
+        <div class="message-row ${mine ? "mine" : "other"}">
+            ${mine ? "" : `<div class="sender-name">${escapeHtml(message.from)}</div>`}
+            <div class="bubble">${escapeHtml(message.content)}</div>
         </div>
     `;
 }
@@ -47,6 +57,8 @@ function renderMessages(){
             renderMessage(msg)
         );
     });
+    const list = $("#messageList")[0];
+    list.scrollTop = list.scrollHeight;
 }
 function sendMessage(){
     let text = $("#messageInput").val();
@@ -74,4 +86,21 @@ function sendMessage(){
     });
     $("#messageInput").val("");
     // send websocket here
+}
+function showToast(message){
+    const el = $(`
+        <div class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+          <div class="toast-header">
+            <strong class="me-auto"></strong>
+            <small>now</small>
+            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+          </div>
+          <div class="toast-body"></div>
+        </div>
+    `);
+    el.find("strong").text(message.from === user ? "You" : message.from);
+    el.find(".toast-body").text(message.content);
+    $("#toastContainer").append(el);
+    el.on("hidden.bs.toast", function(){ el.remove(); });
+    new bootstrap.Toast(el[0], { delay: 3000 }).show();
 }

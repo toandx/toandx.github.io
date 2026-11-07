@@ -32,6 +32,12 @@ const commonView = {
               <li class="nav-item">
                 <a class="nav-link" href="/chat">Chat</a>
               </li>
+              <li class="nav-item">
+                <a class="nav-link" href="/random">Lucky Wheel</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="/duck">Duck Race</a>
+              </li>
             </ul>
           </li>
           <li class="nav-item">

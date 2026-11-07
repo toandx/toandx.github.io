@@ -1,0 +1,51 @@
+<html>
+    <head>
+        <title>Duck Race</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="icon" href="../assets/image/vn.ico">
+        <script src="../assets/js/jquery-3.7.1.min.js"></script>
+        <script src="../assets/js/common.js"></script>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <link rel="stylesheet" type="text/css" href="../assets/css/common.css">
+        <style>
+          body{ background:#f0f2f5; }
+          .track{ position:relative; background:#4fc3f7; border-radius:12px; overflow:hidden; border:3px solid #0288d1; }
+          .lane{ position:relative; height:56px; border-bottom:2px dashed rgba(255,255,255,.55); }
+          .lane:last-child{ border-bottom:none; }
+          .finish{ position:absolute; top:0; bottom:0; right:0; width:14px;
+                   background:repeating-conic-gradient(#222 0 25%, #fff 0 50%) 0 0/14px 14px; z-index:1; }
+          .duck{ position:absolute; top:4px; left:0; display:flex; align-items:center; gap:4px; will-change:transform; z-index:2; }
+          .duck .emoji{ font-size:34px; line-height:1; transform:scaleX(-1); }
+          .duck .name{ background:rgba(255,255,255,.92); border-radius:10px; padding:1px 8px; font-size:.8rem; font-weight:600;
+                       max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+          .lane.winner{ background:rgba(255,235,59,.45); }
+        </style>
+    </head>
+    <body>
+      <nav class="navbar navbar-expand-sm bg-light" id="topNav"></nav>
+      <div class="container py-4">
+        <div class="row g-4">
+          <div class="col-lg-9">
+            <div id="track" class="track"></div>
+          </div>
+          <div class="col-lg-3">
+            <label for="names" class="form-label fw-semibold">Duck names (one per line)</label>
+            <textarea id="names" class="form-control mb-3" rows="8"></textarea>
+            <button id="startBtn" class="btn btn-success w-100" type="button">Start</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal fade" id="resultModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content text-center">
+            <div class="modal-header"><h5 class="modal-title w-100">&#127942; Winner!</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body"><div style="font-size:64px">&#129414;</div><div id="resultText" class="display-6 text-break"></div></div>
+            <div class="modal-footer justify-content-center"><button class="btn btn-secondary" data-bs-dismiss="modal">OK</button></div>
+          </div>
+        </div>
+      </div>
+      <script src="duck.js"></script>
+    </body>
+</html>
