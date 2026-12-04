@@ -1,5 +1,5 @@
 const commonConfig = {
-  beUrl : 'https://demobackend-htic.onrender.com' //'http://localhost:8081'
+  beUrl :  'http://localhost:8081' // 'https://demobackend-htic.onrender.com'
 }
 const commonView = {
   renderNavbar: function(id) {
@@ -104,7 +104,7 @@ const commonView = {
 }
 $(document).ready(function() {
     commonView.renderNavbar('#topNav');
-    commonView.startCheck();
+    // commonView.startCheck();
     commonView.refreshNavbar();
     $("#btn-logout").click(function() { // Function need define after btn-logout is created in HTML. If not, btn-logout not found, event not work
       sessionStorage.removeItem('jwt');

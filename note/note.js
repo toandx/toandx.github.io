@@ -6,6 +6,34 @@ var noteModal;
 var LZ_PREFIX = 'abc:'; // Fake encoder Prefix
 var B64_PREFIX = 'enc:'; // legacy Base64 format, decode only
 // Compress + encode text with LZ-String before sending to the server
+var timer = null;
+
+async function refreshJwt() {
+    jwt = sessionStorage.getItem('jwt');
+    $.ajax({
+      url: commonConfig.beUrl+"/auth/refresh",
+      type: "POST",
+      headers: {"Authorization":"Bearer "+jwt},
+      async: true,
+      success: function(response) {
+          console.log('New Jwt received: '+ JSON.stringify(response));
+          sessionStorage.setItem('jwt',response.accessToken);
+      },
+      error: function(error) {
+          console.log('Wait for Backend prepare '+error);
+      }
+    })
+  }
+function startCheck() {
+    this.refreshJwt();
+    this.timer = setInterval(() => {
+        this.refreshJwt();
+    }, (15*60-10)* 1000);
+}
+function stopCheck() {
+    clearInterval(this.timer);
+    timer = null;
+}
 function encodeMsg(text) {
     if (!text) return '';
     return LZ_PREFIX + LZString.compressToEncodedURIComponent(text);
@@ -34,6 +62,7 @@ $(document).ready(function() {
     noteModal = new bootstrap.Modal(document.getElementById('noteModal'));
     addEventMapping();
     refresh();
+    startCheck();
 });
 function addEventMapping() {
     $("#btnAdd").click(function() {
