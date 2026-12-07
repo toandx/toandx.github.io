@@ -3,11 +3,66 @@ var jwt = '';
 var selectedNote = null;
 var editing = false;
 var noteModal;
+var LZ_PREFIX = 'abc:'; // Fake encoder Prefix
+var B64_PREFIX = 'enc:'; // legacy Base64 format, decode only
+// Compress + encode text with LZ-String before sending to the server
+var timer = null;
+
+async function refreshJwt() {
+    jwt = sessionStorage.getItem('jwt');
+    $.ajax({
+      url: commonConfig.beUrl+"/auth/refresh",
+      type: "POST",
+      headers: {"Authorization":"Bearer "+jwt},
+      async: true,
+      success: function(response) {
+          console.log('New Jwt received: '+ JSON.stringify(response));
+          sessionStorage.setItem('jwt',response.accessToken);
+      },
+      error: function(error) {
+          console.log('Wait for Backend prepare '+error);
+      }
+    })
+  }
+function startCheck() {
+    this.refreshJwt();
+    this.timer = setInterval(() => {
+        this.refreshJwt();
+    }, (15*60-10)* 1000);
+}
+function stopCheck() {
+    clearInterval(this.timer);
+    timer = null;
+}
+function encodeMsg(text) {
+    if (!text) return '';
+    return LZ_PREFIX + LZString.compressToEncodedURIComponent(text);
+}
+// Decode text read from the server; legacy Base64 / plain text still readable
+function decodeMsg(text) {
+    if (typeof text !== 'string') return text;
+    if (text.indexOf(LZ_PREFIX) === 0) { // Encode by LZ Encoder
+        var out = LZString.decompressFromEncodedURIComponent(text.substring(LZ_PREFIX.length));
+        return out === null ? text : out;
+    }
+    if (text.indexOf(B64_PREFIX) === 0) {
+        try {
+            var bin = atob(text.substring(B64_PREFIX.length));
+            return new TextDecoder().decode(Uint8Array.from(bin, function(c) { return c.charCodeAt(0); }));
+        } catch (e) { return text; }
+    }
+    return text;
+}
+function decodeNote(n) {
+    if (n) { n.title = decodeMsg(n.title); n.content = decodeMsg(n.content); }
+    return n;
+}
 
 $(document).ready(function() {
     noteModal = new bootstrap.Modal(document.getElementById('noteModal'));
     addEventMapping();
     refresh();
+    startCheck();
 });
 function addEventMapping() {
     $("#btnAdd").click(function() {
@@ -35,6 +90,8 @@ function saveNote() {
     var titleVal = $("#title").val().trim();
     var contentVal = $("#content").val();
     if (titleVal === '') { $("#title").focus(); return; }
+    titleVal = encodeMsg(titleVal);
+    contentVal = encodeMsg(contentVal);
     var req = editing ? {
         url: commonConfig.beUrl+"/api/noteId",
         type: "PUT",
@@ -69,7 +126,7 @@ function refresh(selectId) {
         dataType: "json",
         headers: {"Authorization":"Bearer "+jwt},
         success: function(data) {
-            noteData = data;
+            noteData = (data || []).map(decodeNote);
             renderList();
             if (selectId) selectNote(selectId); else showEmpty();
         },
@@ -107,9 +164,9 @@ function selectNote(id) {
         data: { id: id },
         headers: {"Authorization":"Bearer "+jwt},
         success: function(data) {
-            selectedNote = data;
-            showNote(data);
-            $('.note-item').removeClass('active').filter('[data-id="'+data.id+'"]').addClass('active');
+            selectedNote = decodeNote(data);
+            showNote(selectedNote);
+            $('.note-item').removeClass('active').filter('[data-id="'+selectedNote.id+'"]').addClass('active');
         },
         error: function(error) { console.log('Error:'+JSON.stringify(error)); }
     });
