@@ -174,11 +174,17 @@ function selectNote(id) {
 function showNote(note) {
     var $v = $('#viewer').empty();
     var $head = $('<div class="viewer-head"><h4></h4>' +
+        '<button type="button" class="btn btn-outline-secondary btn-sm" id="btnCopy">Copy</button>' +
         '<button type="button" class="btn btn-outline-primary btn-sm" id="btnEdit">Edit</button>' +
         '<button type="button" class="btn btn-outline-danger btn-sm" id="btnDel">Delete</button></div>');
     $head.find('h4').text(note.title);
     var $body = $('<div class="viewer-body"></div>').text(note.content || '');
     $v.append($head, $body);
+    $('#btnCopy').click(function() {
+        navigator.clipboard.writeText(selectedNote.content || '');
+        $(this).text('Copied!');
+        setTimeout(() => $('#btnCopy').text('Copy'), 1500);
+    });
     $('#btnEdit').click(function() {
         editing = true;
         $("#noteModalTitle").text('Edit note');
