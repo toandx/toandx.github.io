@@ -18,37 +18,41 @@ async function pingServer() { // Async function luôn trả ra Promise
         });
     });
 }
-// Loading popup with stopwatch, shown only if login takes longer than 5 seconds
-const LOGIN_SLOW_MS = 5000;
-let slowLoginTimeout = null;
+// Loading popup with stopwatch (hh:mm:ss.mmm), shown immediately when login starts
 let stopwatchInterval = null;
 
-function startSlowLoginTimer() {
-    stopSlowLoginTimer();
-    slowLoginTimeout = setTimeout(function() {
-        const startTime = Date.now();
-        $('body').append(
-            '<div id="loading-popup" style="position:fixed;inset:0;background:rgba(0,0,0,.5);' +
-            'display:flex;align-items:center;justify-content:center;z-index:2000;">' +
-            '<div style="background:#fff;padding:24px 40px;border-radius:8px;text-align:center;">' +
-            '<div class="spinner-border text-primary mb-2" role="status"></div>' +
-            '<div class="fw-bold">Loading...</div>' +
-            '<div id="loading-stopwatch" class="fs-4">00:00</div>' +
-            '</div></div>'
-        );
-        stopwatchInterval = setInterval(function() {
-            const s = Math.floor((Date.now() - startTime) / 1000);
-            const mm = String(Math.floor(s / 60)).padStart(2, '0');
-            const ss = String(s % 60).padStart(2, '0');
-            $('#loading-stopwatch').text(mm + ':' + ss);
-        }, 250);
-    }, LOGIN_SLOW_MS);
+function formatStopwatch(elapsedMs) {
+    const h = Math.floor(elapsedMs / 3600000);
+    const m = Math.floor(elapsedMs / 60000) % 60;
+    const s = Math.floor(elapsedMs / 1000) % 60;
+    const ms = elapsedMs % 1000;
+    return String(h).padStart(2, '0') + ':' +
+        String(m).padStart(2, '0') + ':' +
+        String(s).padStart(2, '0') + '.' +
+        String(ms).padStart(3, '0');
 }
 
-function stopSlowLoginTimer() {
-    clearTimeout(slowLoginTimeout);
+function showLoadingPopup() {
+    hideLoadingPopup();
+    const startTime = Date.now();
+    $('body').append(
+        '<div id="loading-popup" style="position:fixed;inset:0;background:rgba(0,0,0,.5);' +
+        'display:flex;align-items:center;justify-content:center;z-index:2000;">' +
+        '<div style="background:#fff;padding:24px 40px;border-radius:8px;text-align:center;">' +
+        '<div class="spinner-border text-primary mb-2" role="status"></div>' +
+        '<div class="fw-bold">Loading...</div>' +
+        '<div id="loading-stopwatch" class="fs-4" style="font-variant-numeric:tabular-nums;">' +
+        formatStopwatch(0) + '</div>' +
+        '</div></div>'
+    );
+    stopwatchInterval = setInterval(function() {
+        $('#loading-stopwatch').text(formatStopwatch(Date.now() - startTime));
+    }, 31);
+}
+
+function hideLoadingPopup() {
     clearInterval(stopwatchInterval);
-    slowLoginTimeout = stopwatchInterval = null;
+    stopwatchInterval = null;
     $('#loading-popup').remove();
 }
 
@@ -62,11 +66,11 @@ $("#btn-login").click(async function() {
     // Demo code, tách biệt validate và gửi data
   var user = $('#txt-user').val();
   var pass = $('#txt-pass').val();
-  startSlowLoginTimer();
+  showLoadingPopup();
   $.ajax({
         url: commonConfig.beUrl+"/auth/login",
         type: "POST",
-        complete: stopSlowLoginTimer,
+        complete: hideLoadingPopup,
         contentType:"application/json; charset=utf-8",
         dataType:"json",
         data:JSON.stringify({
